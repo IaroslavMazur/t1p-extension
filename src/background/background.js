@@ -65,12 +65,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 const data = await collectLinkedInData();
                 console.log("[T1P] [COLLECT] Sequence Completed Successfully. Sending to Supabase...");
 
-                // 3. Send to Supabase Edge Function
-                const ssiPromise = sendDataToSupabase(data.ssi, 'ssi', token);
-                const searchPromise = sendDataToSupabase(data.search_appearances, 'search_appearances', token);
-                const viewsPromise = sendDataToSupabase(data.profile_views, 'profile_views', token);
-
-                const [ssiResult, searchResult, viewsResult] = await Promise.all([ssiPromise, searchPromise, viewsPromise]);
+                // 3. Send to Supabase Edge Function (sequential to avoid WORKER_LIMIT)
+                const ssiResult = await sendDataToSupabase(data.ssi, 'ssi', token);
+                const searchResult = await sendDataToSupabase(data.search_appearances, 'search_appearances', token);
+                const viewsResult = await sendDataToSupabase(data.profile_views, 'profile_views', token);
 
                 console.log("[T1P] [COLLECT] Supabase Sync Results:", { ssiResult, searchResult, viewsResult });
 
