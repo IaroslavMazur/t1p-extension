@@ -162,6 +162,7 @@ async function collectProfileViews() {
                     console.warn("[T1P] [VIEWS] Highcharts container NOT found after timeout.");
                 }
 
+                document.querySelectorAll('script, style, link, noscript, iframe, img, video, audio').forEach(el => el.remove());
                 return document.documentElement.outerHTML;
             }
         });
@@ -260,6 +261,7 @@ async function collectSSI() {
         const results = await chrome.scripting.executeScript({
             target: { tabId },
             func: () => {
+                document.querySelectorAll('script, style, link, noscript, iframe, img, video, audio, svg').forEach(el => el.remove());
                 return document.documentElement.outerHTML;
             }
         });
@@ -350,7 +352,8 @@ async function collectSearchAppearances() {
                     console.warn("[T1P] [SEARCH] Dropdown interaction failed (non-fatal):", err?.message || err);
                 }
 
-                // 3. Return Full HTML regardless of dropdown success
+                // 3. Return trimmed HTML regardless of dropdown success
+                document.querySelectorAll('script, style, link, noscript, iframe, img, video, audio').forEach(el => el.remove());
                 return document.documentElement.outerHTML;
             }
         });
